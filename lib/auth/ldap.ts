@@ -1,6 +1,7 @@
 export interface LdapUserInfo {
 	nome: string;
 	email: string;
+
 	/** Foto do AD (ex: atributo thumbnailPhoto/jpegPhoto) — ainda não retornada pela API. */
 	avatar?: string;
 }

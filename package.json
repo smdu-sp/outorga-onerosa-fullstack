@@ -28,6 +28,7 @@
     "db:normalizar-enquadramento": "tsx scripts/normalizar-enquadramento.ts",
     "db:seed-permissoes-outorga": "tsx prisma/seed-permissoes-outorga.ts",
     "db:seed-licenciamento": "tsx prisma/seed-licenciamento.ts",
+    "db:seed-demo": "tsx prisma/seed-demo.ts",
     "db:import-licenciamento-servin": "tsx prisma/import-licenciamento-servin.ts",
     "postinstall": "prisma generate"
   },
