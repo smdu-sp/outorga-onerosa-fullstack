@@ -6,6 +6,7 @@ import localFont from 'next/font/local';
 import { AuthProvider } from '@/providers/AuthProvider';
 import { ThemeProvider } from '@/providers/ThemeProvider';
 import { Toaster } from '@/components/ui/sonner';
+import { GerenciadorCookies } from '@/components/privacidade/gerenciador-cookies';
 
 const myFont = localFont({
 	src: './Sora-VariableFont_wght.woff2',
@@ -37,6 +38,7 @@ export default function RootLayout({
 						disableTransitionOnChange>
 						{children}
 						<Toaster richColors />
+						<GerenciadorCookies />
 					</ThemeProvider>
 				</AuthProvider>
 			</body>

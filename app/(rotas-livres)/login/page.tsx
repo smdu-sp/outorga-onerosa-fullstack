@@ -5,12 +5,14 @@ import { LoginForm } from './_components/login-form';
 import Imagem from './_components/imagem';
 import { ModeToggle } from '@/components/toggle-theme';
 import Background from './_components/background';
+import { RodapePrivacidade } from '@/components/privacidade/rodape-privacidade';
 
 export default function Login() {
 	return (
-		<>
+		// relative: o <Image fill> do fundo precisa de um ancestral posicionado.
+		<div className='relative'>
 			<Background />
-			<div className='flex min-h-svh flex-col items-center justify-center p-6 md:p-10 z-50 dark:bg-background bg-muted'>
+			<div className='relative z-10 flex min-h-svh flex-col items-center justify-center p-6 md:p-10 md:bg-muted md:dark:bg-background'>
 				<div className='w-full max-w-sm md:max-w-3xl'>
 					<div className='flex flex-col gap-6'>
 						<Card className='overflow-hidden py-0'>
@@ -20,9 +22,10 @@ export default function Login() {
 								<ModeToggle className='z-50 absolute right-2 top-2' />
 							</CardContent>
 						</Card>
+						<RodapePrivacidade className='rounded-md bg-background/80 px-3 py-2 md:bg-transparent' />
 					</div>
 				</div>
 			</div>
-		</>
+		</div>
 	);
 }

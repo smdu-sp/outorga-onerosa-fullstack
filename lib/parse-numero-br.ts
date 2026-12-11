@@ -32,6 +32,8 @@ export function parseNumeroBr(value: unknown): number | undefined {
 		.replace(/\./g, '')
 		.replace(',', '.')
 		.replace(/[^\d.-]/g, '');
+	// Sem nenhum dígito ("Isento", "a definir", "R$") não é número — antes virava 0 (Number('') === 0).
+	if (!/\d/.test(normalized)) return undefined;
 	const num = Number(normalized);
 	return isNaN(num) ? undefined : num;
 }

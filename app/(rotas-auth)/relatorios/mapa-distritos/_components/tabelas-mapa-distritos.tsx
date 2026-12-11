@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
 	Pagination,
@@ -74,9 +74,13 @@ export function TabelasMapaDistritos({
 	const inicio = (paginaAtual - 1) * limite;
 	const processosPagina = linhasProcessos.slice(inicio, inicio + limite);
 
-	useEffect(() => {
+	// Trocar a seleção ou o limite volta para a página 1 (ajuste durante o render, sem useEffect+setState).
+	const chavePaginacao = `${selecionado}|${limite}`;
+	const [chavePaginacaoBase, setChavePaginacaoBase] = useState(chavePaginacao);
+	if (chavePaginacao !== chavePaginacaoBase) {
+		setChavePaginacaoBase(chavePaginacao);
 		setPagina(1);
-	}, [selecionado, limite]);
+	}
 
 	const filtroLabel = distritoAtivo ? ` em ${distritoAtivo.nome}` : '';
 

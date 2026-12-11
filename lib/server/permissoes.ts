@@ -25,13 +25,14 @@ export async function criarPermissao(createPermissaoDto: ICreatePermissao) {
 
 export async function listaCompletaPermissoes() {
 	const lista = await prisma.permissao.findMany({ orderBy: { nome: 'asc' } });
-	if (!lista.length) throw new Error('Nenhuma permissão encontrada.');
 	return lista;
 }
 
 export async function buscarTodasPermissoes(pagina = 1, limite = 10, busca?: string) {
 	[pagina, limite] = verificaPagina(pagina, limite);
-	const searchParams = busca ? { OR: [{ nome: { contains: busca } }] } : {};
+	const searchParams = busca
+		? { OR: [{ nome: { contains: busca } }, { permissao: { contains: busca } }] }
+		: {};
 	const total = await prisma.permissao.count({ where: searchParams });
 	if (total === 0) return { total: 0, pagina: 0, limite: 0, data: [] };
 	[pagina, limite] = verificaLimite(pagina, limite, total);

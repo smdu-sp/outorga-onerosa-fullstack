@@ -24,7 +24,7 @@ export interface ICreateGrupoPermissao {
     permissoes?: string[];
 }
 
-export interface IUpdateGrupoPermissao extends Partial<ICreateGrupoPermissao> {}
+export type IUpdateGrupoPermissao = Partial<ICreateGrupoPermissao>;
 
 export interface IRespostaGrupoPermissao {
     ok: boolean;

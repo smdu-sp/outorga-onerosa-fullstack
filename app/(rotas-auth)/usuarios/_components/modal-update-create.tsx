@@ -38,6 +38,8 @@ export default function ModalUpdateAndCreate({
 					<Button
 						size={'icon'}
 						variant={'outline'}
+						aria-label={isUpdating ? `Editar ${user?.nome ?? 'usuário'}` : 'Criar usuário'}
+						title={isUpdating ? 'Editar' : 'Criar'}
 						className={`${
 							isUpdating
 								? 'bg-background hover:bg-primary '

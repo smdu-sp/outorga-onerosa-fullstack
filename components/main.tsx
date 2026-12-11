@@ -8,6 +8,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { filtrarMenu } from "@/lib/menu";
 import { NavigationGuardProvider } from "@/providers/NavigationGuardProvider";
 import {
   AlertTriangle,
@@ -46,6 +47,7 @@ export interface IMenu {
 export interface ISubMenu {
   titulo: string;
   url: string;
+  permissao?: string;
 }
 
 function montarMenuUsuario(processosNovos: number): IMenu[] {
@@ -109,7 +111,8 @@ const menuAdmin: IMenu[] = [
 
 function montarMenuDev(usuarioDev: boolean): IMenu[] {
   const itens: IMenu[] = [];
-  if (process.env.NODE_ENV === "development") {
+  // Os logs só são gravados em desenvolvimento; a página exige Usuario.dev (requireDev).
+  if (process.env.NODE_ENV === "development" && usuarioDev) {
     itens.push({ icone: Terminal, titulo: "Dev Logs", url: "/dev-logs" });
   }
   // Gate real (não é só NODE_ENV) — o flag Usuario.dev vale em qualquer ambiente.
@@ -138,11 +141,14 @@ export default function Main({
   children,
   processosNovos = 0,
   usuarioDev = false,
+  permissoes = [],
 }: {
   override?: boolean;
   children?: ReactNode;
   processosNovos?: number;
   usuarioDev?: boolean;
+  /** Chaves de permissão do usuário — o menu esconde o que ele não pode abrir. */
+  permissoes?: string[];
 }) {
   return override ? (
     children
@@ -154,8 +160,8 @@ export default function Main({
       >
         <AppSidebar
           data={{
-            menuUsuario: montarMenuUsuario(processosNovos),
-            menuAdmin,
+            menuUsuario: filtrarMenu(montarMenuUsuario(processosNovos), permissoes, usuarioDev),
+            menuAdmin: filtrarMenu(menuAdmin, permissoes, usuarioDev),
             menuDev: montarMenuDev(usuarioDev),
           }}
         />

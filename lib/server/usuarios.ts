@@ -3,25 +3,8 @@ import { verificaLimite, verificaPagina } from '@/lib/pagination';
 import { buscarUsuarioLDAP } from '@/lib/auth/ldap';
 import { ICreateUsuario, IUpdateUsuario } from '@/types/usuario';
 
-export async function usuarioPermitido(id: string, permissao: string) {
-	if (!id || !permissao) return false;
-	const usuario = await prisma.usuario.findUnique({
-		where: {
-			id,
-			OR: [
-				{ permissoes: { some: { permissao } } },
-				{ grupos: { some: { permissoes: { some: { permissao } } } } },
-				{ dev: true },
-			],
-		},
-		select: { id: true },
-	});
-	return !!usuario;
-}
-
 export async function listaCompletaUsuarios() {
 	const lista = await prisma.usuario.findMany({ orderBy: { nome: 'asc' } });
-	if (!lista.length) throw new Error('Nenhum usuário encontrado.');
 	return lista;
 }
 
@@ -165,11 +148,9 @@ export async function validaUsuario(id: string) {
 export async function buscarNovoUsuario(login: string) {
 	const usuarioExiste = await prisma.usuario.findUnique({ where: { login } });
 	if (usuarioExiste?.status) throw new Error('Login já cadastrado.');
-	if (usuarioExiste && !usuarioExiste.status) {
-		return prisma.usuario.update({
-			where: { id: usuarioExiste.id },
-			data: { status: true },
-		});
+	// Busca não pode ter efeito colateral: reativar é só pelo botão "Ativar" (autorizarUsuario).
+	if (usuarioExiste) {
+		throw new Error('Este login já está cadastrado e aguarda ativação — use o botão "Ativar" na lista.');
 	}
 
 	const ldapUser = await buscarUsuarioLDAP(login);

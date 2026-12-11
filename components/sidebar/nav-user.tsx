@@ -2,7 +2,7 @@
 
 'use client';
 
-import { BadgeCheck, LogOut, Moon, Sun } from 'lucide-react';
+import { BadgeCheck, Cookie, LogOut, Moon, ShieldCheck, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 
 import {
@@ -16,6 +16,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { signOut, useSession } from 'next-auth/react';
+import Link from 'next/link';
+import { abrirPreferenciasCookies } from '@/lib/privacidade/consentimento';
 
 export function NavUser() {
 	const { setTheme, theme } = useTheme();
@@ -55,7 +57,7 @@ export function NavUser() {
 						</SidebarMenuButton>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent
-						className="min-w-56 w-[--radix-dropdown-menu-trigger-width] rounded-lg"
+						className="min-w-56 w-(--radix-dropdown-menu-trigger-width) rounded-lg"
 						side="top"
 						align="center"
 						sideOffset={8}>
@@ -76,14 +78,29 @@ export function NavUser() {
 						</DropdownMenuLabel>
 						<DropdownMenuSeparator />
 						<DropdownMenuGroup>
-							<DropdownMenuItem>
-								<BadgeCheck />
-								Minha conta
+							<DropdownMenuItem asChild>
+								<Link href="/perfil">
+									<BadgeCheck />
+									Minha conta
+								</Link>
 							</DropdownMenuItem>
 							<DropdownMenuItem
 								onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
 								{theme === 'dark' ? <Sun /> : <Moon />}
 								Alternar tema
+							</DropdownMenuItem>
+						</DropdownMenuGroup>
+						<DropdownMenuSeparator />
+						<DropdownMenuGroup>
+							<DropdownMenuItem asChild>
+								<Link href="/privacidade">
+									<ShieldCheck />
+									Aviso de Privacidade
+								</Link>
+							</DropdownMenuItem>
+							<DropdownMenuItem onClick={abrirPreferenciasCookies}>
+								<Cookie />
+								Configurações de cookies
 							</DropdownMenuItem>
 						</DropdownMenuGroup>
 						<DropdownMenuSeparator />

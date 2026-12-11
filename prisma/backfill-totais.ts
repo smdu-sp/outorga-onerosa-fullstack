@@ -34,7 +34,7 @@ async function main() {
 	console.log(`contrapartida_total de-corrompido a partir das parcelas (linhas: ${totalContrapartida}).`);
 
 	// Conferência
-	const [check] = await prisma.$queryRawUnsafe<any[]>(`
+	const [check] = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(`
 		SELECT
 			(SELECT COUNT(*) FROM processos WHERE valor_total_parcelas IS NOT NULL) AS procs_com_total,
 			(SELECT ROUND(SUM(valor_total_parcelas)) FROM processos) AS soma_total_processos,

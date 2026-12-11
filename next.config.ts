@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-	/* config options here */
+	// O e2e (playwright.config.ts) sobe um `next dev` próprio com NEXT_DIST_DIR=.next-e2e,
+	// para não disputar a pasta .next com o `npm run dev` do dia a dia.
+	distDir: process.env.NEXT_DIST_DIR || '.next',
 	experimental: {
 		agentUpgrade: "security",
 		serverActions: {

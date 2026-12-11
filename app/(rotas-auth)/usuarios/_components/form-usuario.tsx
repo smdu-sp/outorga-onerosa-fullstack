@@ -133,13 +133,17 @@ export default function FormUsuario({ isUpdating, user, onSuccess }: FormUsuario
 					toast.error('Algo deu errado', { description: resp.error });
 					return;
 				}
-				await update({
-					...session,
-					usuario: {
-						...session?.usuario,
-						avatar: avatar,
-					},
-				});
+				// Só atualiza a sessão quando o usuário editou a si mesmo — senão o admin
+				// ficaria com o avatar de quem ele acabou de editar.
+				if (session?.usuario?.sub === user.id) {
+					await update({
+						...session,
+						usuario: {
+							...session?.usuario,
+							avatar: avatar,
+						},
+					});
+				}
 				toast.success('Usuário atualizado com sucesso');
 				router.refresh();
 				onSuccess?.();
