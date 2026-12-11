@@ -2,7 +2,7 @@
 
 'use client';
 
-import { BadgeCheck, LogOut, Moon, Sun } from 'lucide-react';
+import { BadgeCheck, Cookie, LogOut, Moon, ShieldCheck, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 
 import {
@@ -17,6 +17,7 @@ import {
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { signOut, useSession } from 'next-auth/react';
 import Link from 'next/link';
+import { abrirPreferenciasCookies } from '@/lib/privacidade/consentimento';
 
 export function NavUser() {
 	const { setTheme, theme } = useTheme();
@@ -87,6 +88,19 @@ export function NavUser() {
 								onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
 								{theme === 'dark' ? <Sun /> : <Moon />}
 								Alternar tema
+							</DropdownMenuItem>
+						</DropdownMenuGroup>
+						<DropdownMenuSeparator />
+						<DropdownMenuGroup>
+							<DropdownMenuItem asChild>
+								<Link href="/privacidade">
+									<ShieldCheck />
+									Aviso de Privacidade
+								</Link>
+							</DropdownMenuItem>
+							<DropdownMenuItem onClick={abrirPreferenciasCookies}>
+								<Cookie />
+								Configurações de cookies
 							</DropdownMenuItem>
 						</DropdownMenuGroup>
 						<DropdownMenuSeparator />

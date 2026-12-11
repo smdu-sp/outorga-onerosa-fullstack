@@ -11,6 +11,8 @@ import {
 import type { GeoSampaLogEntry } from "@/types/geosampa";
 import { ChevronDown, ChevronRight, Terminal, Trash2 } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
+import { useConsentimento } from "@/hooks/use-consentimento";
+import { BotaoPreferenciasCookies } from "@/components/privacidade/botao-preferencias-cookies";
 
 const DEV_BADGE = (
   <span className="rounded bg-yellow-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-yellow-600 dark:text-yellow-400">
@@ -119,6 +121,8 @@ function SessionCard({ session }: { session: DevLogSession }) {
 export function DevLogsCliente() {
   // Lê do localStorage sem useEffect+setState; atualiza sozinho ao limpar/gravar.
   const sessions = useSyncExternalStore(assinarDevLogs, loadDevLogSessions, () => SEM_DEV_LOGS);
+  const consentimento = useConsentimento();
+  const semConsentimento = consentimento !== undefined && consentimento?.categorias.funcional !== true;
 
   return (
     <>
@@ -138,6 +142,12 @@ export function DevLogsCliente() {
           )
         }
       ></PageHeader>
+      {semConsentimento && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
+          <span>Novos logs não são gravados: os dev logs usam localStorage (categoria Funcionais), que não foi autorizada.</span>
+          <BotaoPreferenciasCookies size="sm" variant="outline" />
+        </div>
+      )}
 
       {sessions.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-700 py-20 text-center">

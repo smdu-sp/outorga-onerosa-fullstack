@@ -12,6 +12,7 @@
     "test:watch": "node scripts/vitest.mjs --project unit",
     "test:integracao": "node scripts/vitest.mjs run --project integracao",
     "test:e2e": "playwright test",
+    "privacidade:verificar": "node scripts/verificar-privacidade.mjs",
     "test:tudo": "npm run lint && npm run typecheck && node scripts/vitest.mjs run && playwright test",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",

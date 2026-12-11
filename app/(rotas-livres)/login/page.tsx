@@ -5,6 +5,7 @@ import { LoginForm } from './_components/login-form';
 import Imagem from './_components/imagem';
 import { ModeToggle } from '@/components/toggle-theme';
 import Background from './_components/background';
+import { RodapePrivacidade } from '@/components/privacidade/rodape-privacidade';
 
 export default function Login() {
 	return (
@@ -21,6 +22,7 @@ export default function Login() {
 								<ModeToggle className='z-50 absolute right-2 top-2' />
 							</CardContent>
 						</Card>
+						<RodapePrivacidade className='rounded-md bg-background/80 px-3 py-2 md:bg-transparent' />
 					</div>
 				</div>
 			</div>

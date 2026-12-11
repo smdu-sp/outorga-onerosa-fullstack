@@ -1,4 +1,5 @@
 import type { GeoSampaLogEntry } from '@/types/geosampa';
+import { temConsentimento } from '@/lib/privacidade/consentimento';
 
 export type DevLogSession = {
 	id: string;
@@ -32,6 +33,8 @@ export function loadDevLogSessions(): DevLogSession[] {
 }
 
 export function saveDevLogSession(session: DevLogSession): void {
+	// localStorage funcional (lib/privacidade/cookies.ts): só com consentimento.
+	if (!temConsentimento('funcional')) return;
 	try {
 		const atualizado = [session, ...loadDevLogSessions()].slice(0, MAX_SESSIONS);
 		localStorage.setItem(KEY, JSON.stringify(atualizado));
