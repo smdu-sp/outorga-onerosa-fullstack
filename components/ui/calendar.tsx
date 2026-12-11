@@ -92,6 +92,7 @@ function Calendar({
 
 function CalendarDayButton({
   className,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- tirado de props para não ir ao <button>
   day,
   modifiers,
   ...props

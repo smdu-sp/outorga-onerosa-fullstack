@@ -6,6 +6,23 @@ import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 const fmtBrl = (v: number) =>
 	v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 
+// Fora do componente: definido dentro, seria um tipo novo a cada render (remonta o badge).
+function VarBadge({ pct }: { pct: number | null }) {
+	if (pct === null) return <span className="text-xs text-muted-foreground">—</span>;
+	const pos = pct >= 0;
+	return (
+		<span
+			className={`inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-xs font-semibold ${
+				pos
+					? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
+					: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
+			}`}>
+			{pos ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+			{pos ? '+' : ''}{pct.toFixed(1)}%
+		</span>
+	);
+}
+
 export function ComparativoAnoAnterior({ d }: { d: IRelatorioMesDetalhe }) {
 	const { anoAnterior, realizado, previsto, ano, nomeMes } = d;
 	const varReal = anoAnterior.realizado > 0
@@ -14,22 +31,6 @@ export function ComparativoAnoAnterior({ d }: { d: IRelatorioMesDetalhe }) {
 	const varPrev = anoAnterior.previsto > 0
 		? ((previsto - anoAnterior.previsto) / anoAnterior.previsto) * 100
 		: null;
-
-	function VarBadge({ pct }: { pct: number | null }) {
-		if (pct === null) return <span className="text-xs text-muted-foreground">—</span>;
-		const pos = pct >= 0;
-		return (
-			<span
-				className={`inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-xs font-semibold ${
-					pos
-						? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
-						: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
-				}`}>
-				{pos ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-				{pos ? '+' : ''}{pct.toFixed(1)}%
-			</span>
-		);
-	}
 
 	return (
 		<div className="rounded-xl border border-border bg-card p-5 shadow-xs">

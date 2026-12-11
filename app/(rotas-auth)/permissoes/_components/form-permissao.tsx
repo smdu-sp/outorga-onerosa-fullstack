@@ -19,6 +19,7 @@ import { IGrupoPermissao } from '@/types/grupo-permissao';
 import { IPermissao } from '@/types/permissao';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -26,17 +27,23 @@ import { z } from 'zod';
 import { MultiSelect } from '@/components/multi-select';
 
 const formSchema = z.object({
-	nome: z.string(),
-	permissao: z.string(),
+	nome: z.string().trim().min(1, 'Informe o nome.'),
+	// A chave é usada no código (usuarioPermitido(id, 'chave')): minúsculas, números e _.
+	permissao: z
+		.string()
+		.trim()
+		.regex(/^[a-z][a-z0-9_]*$/, 'Use só letras minúsculas, números e _ (ex.: processos_ver_todos).'),
 	grupos: z.string().array()
 });
 
 interface FormPermissaoProps {
 	isUpdating: boolean;
 	permissao?: Partial<IPermissao>;
+	/** Chamado depois de salvar com sucesso (o modal fecha). */
+	onSuccess?: () => void;
 }
 
-export default function FormPermissao({ isUpdating, permissao }: FormPermissaoProps) {
+export default function FormPermissao({ isUpdating, permissao, onSuccess }: FormPermissaoProps) {
 	const [isPending, startTransition] = useTransition();
 	const [gruposLista, setGruposLista] = useState<IGrupoPermissao[]>([])
 	const defaultGrupos: string[] = permissao && permissao.grupos && permissao.grupos.length > 0 ? 
@@ -58,6 +65,8 @@ export default function FormPermissao({ isUpdating, permissao }: FormPermissaoPr
 		})
 	}, [])
 
+	const router = useRouter();
+
 	async function onSubmit(values: z.infer<typeof formSchema>) {
 		startTransition(async () => {
 			if (isUpdating && permissao?.id && values?.permissao) {
@@ -70,12 +79,21 @@ export default function FormPermissao({ isUpdating, permissao }: FormPermissaoPr
 					grupos
 				});
 				if (resp.error) toast.error('Algo deu errado', { description: resp.error });
-				else toast.success('Permissão atualizada com sucesso');
+				else {
+					toast.success('Permissão atualizada com sucesso');
+					router.refresh();
+					onSuccess?.();
+				}
 			} else {
-				const { nome, permissao } = values;
-				const resp = await permissoes.criar({ nome, permissao });
+				// grupos selecionados no form também valem na criação (antes eram descartados).
+				const { nome, permissao, grupos } = values;
+				const resp = await permissoes.criar({ nome, permissao, grupos });
 				if (resp.error) toast.error('Algo deu errado', { description: resp.error });
-				if (resp.ok) toast.success('Permissão criada com sucesso');
+				if (resp.ok) {
+					toast.success('Permissão criada com sucesso');
+					router.refresh();
+					onSuccess?.();
+				}
 			}
 		});
 	}
@@ -106,10 +124,10 @@ export default function FormPermissao({ isUpdating, permissao }: FormPermissaoPr
 					name='permissao'
 					render={({ field }) => (
 						<FormItem>
-							<FormLabel>Permissão</FormLabel>
+							<FormLabel>Chave</FormLabel>
 							<FormControl>
 								<Input
-									placeholder='Permissão'
+									placeholder='ex.: relatorio_exportar'
 									{...field}
 								/>
 							</FormControl>

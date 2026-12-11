@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { FiltroPeriodoSubprefeitura } from '@/lib/server/relatorios-subprefeituras';
 import type { IRelatorioSubprefeituraDetalhe } from '@/types/relatorio';
 import { PageHeader, PageShell } from '@/components/page-shell';
@@ -34,9 +34,13 @@ export function MapaSubprefeiturasClient({
 		[subprefeituras, selecionado],
 	);
 
-	useEffect(() => {
+	// Mudou o período: limpa a seleção (ajuste durante o render, sem useEffect+setState).
+	const chavePeriodo = `${filtro.ano}|${filtro.mes}|${filtro.dataInicio}|${filtro.dataFim}`;
+	const [chavePeriodoBase, setChavePeriodoBase] = useState(chavePeriodo);
+	if (chavePeriodo !== chavePeriodoBase) {
+		setChavePeriodoBase(chavePeriodo);
 		setSelecionado(null);
-	}, [filtro.ano, filtro.mes, filtro.dataInicio, filtro.dataFim]);
+	}
 
 	return (
 		<PageShell>

@@ -30,6 +30,8 @@ export default function DataTable<TData, TValue>({
 	data,
 	onRowClick,
 }: DataTableProps<TData, TValue>) {
+	// TanStack Table devolve funções não memoizáveis; o React Compiler pula este componente (esperado).
+	// eslint-disable-next-line react-hooks/incompatible-library
 	const table = useReactTable({
 		data,
 		columns,

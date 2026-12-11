@@ -31,4 +31,4 @@ export interface ICreatePermissao {
     grupos?: string[];
 }
 
-export interface IUpdatePermissao extends Partial<ICreatePermissao> {}
+export type IUpdatePermissao = Partial<ICreatePermissao>;

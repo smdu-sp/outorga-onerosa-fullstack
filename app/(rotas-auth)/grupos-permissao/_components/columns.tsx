@@ -28,8 +28,9 @@ export const columns: ColumnDef<IGrupoPermissao>[] = [
 					<ModalUpdateCreate
 						grupoPermissao={row.original}
 						isUpdating={true}
+						rotuloAcessivel={`Editar ${row.original.nome}`}
 					/>
-					<ModalDelete id={row.original.id} />
+					<ModalDelete id={row.original.id} nome={row.original.nome} />
 				</div>
 			);
 		},

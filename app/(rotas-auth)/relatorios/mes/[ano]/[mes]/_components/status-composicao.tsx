@@ -42,7 +42,7 @@ export function StatusComposicao({ d }: { d: IRelatorioMesDetalhe }) {
 						<Info className="h-3.5 w-3.5 text-muted-foreground/50 hover:text-muted-foreground cursor-help" />
 					</TooltipTrigger>
 					<TooltipContent side="bottom" className="max-w-[260px] text-center leading-relaxed">
-						Situação contratual das parcelas com vencimento neste mês. Uma parcela pode estar "paga no prazo" mesmo que o dinheiro tenha entrado no caixa de um mês anterior (antecipação) — por isso este percentual pode ser maior que o "% do previsto realizado".
+						Situação contratual das parcelas com vencimento neste mês. Uma parcela pode estar &ldquo;paga no prazo&rdquo; mesmo que o dinheiro tenha entrado no caixa de um mês anterior (antecipação) — por isso este percentual pode ser maior que o &ldquo;% do previsto realizado&rdquo;.
 					</TooltipContent>
 				</UiTooltip>
 			</div>

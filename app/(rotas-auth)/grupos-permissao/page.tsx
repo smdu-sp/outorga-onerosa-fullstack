@@ -1,11 +1,14 @@
 /** @format */
 
+import { BuscaLista } from '@/components/busca-lista';
 import DataTable from '@/components/data-table';
 import Pagination from '@/components/pagination';
 import { PageHeader, PageShell } from '@/components/page-shell';
 import { AdminListaSkeleton } from '@/components/skeleton-blocks';
 import { Button } from '@/components/ui/button';
 import { auth } from '@/lib/auth/auth';
+import { requirePermissaoPagina } from '@/lib/auth/session';
+import { lerParametrosLista } from '@/lib/parametros-lista';
 import * as gruposPermissao from '@/services/grupos-permissao';
 import {
 	IGrupoPermissao,
@@ -33,16 +36,19 @@ async function Permissoes({
 }: {
 	searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-	let { pagina = 1, limite = 10, total = 0 } = await searchParams;
+	await requirePermissaoPagina('grupo_permissao_buscar_tudo');
+	// Saneia ?pagina=&limite=&busca= (valores inválidos ou repetidos viram o padrão).
+	let { pagina, limite } = lerParametrosLista(await searchParams);
+	const { busca } = lerParametrosLista(await searchParams);
+	let total = 0;
 	let ok = false;
-	const { busca = '' } = await searchParams;
 	let dados: IGrupoPermissao[] = [];
 	const session = await auth();
 	if (session?.usuario) {
 		const response = await gruposPermissao.buscarTudo(
-			+pagina,
-			+limite,
-			busca as string,
+			pagina,
+			limite,
+			busca,
 		);
 		const { data } = response;
 		ok = response.ok;
@@ -76,9 +82,10 @@ async function Permissoes({
 				}
 			/>
 			<div className='flex flex-col gap-6'>
+				<BuscaLista placeholder='Buscar por nome' />
 				{dados && <DataTable columns={columns} data={dados || []} />}
 				{dados && dados.length > 0 && (
-					<Pagination total={+total} limite={+limite} pagina={+pagina} />
+					<Pagination total={total} limite={limite} pagina={pagina} />
 				)}
 			</div>
 		</PageShell>

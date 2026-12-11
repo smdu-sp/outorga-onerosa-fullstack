@@ -36,7 +36,7 @@ async function main() {
 	`);
 	console.log(`Processo.cnpj preenchido (linhas afetadas: ${totalCnpj}).`);
 
-	const [check] = await prisma.$queryRawUnsafe<any[]>(`
+	const [check] = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(`
 		SELECT
 			(SELECT COUNT(*) FROM processos WHERE interessado IS NOT NULL) AS procs_com_interessado,
 			(SELECT COUNT(*) FROM processos WHERE cnpj IS NOT NULL) AS procs_com_cnpj,

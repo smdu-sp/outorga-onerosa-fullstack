@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search, X } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { FormEvent, useEffect, useState, useTransition } from 'react';
+import { FormEvent, useState, useTransition } from 'react';
 
 export default function BuscaProcessos() {
 	const searchParams = useSearchParams();
@@ -15,9 +15,13 @@ export default function BuscaProcessos() {
 	const [isPending, startTransition] = useTransition();
 	const [termo, setTermo] = useState(searchParams.get('busca') ?? '');
 
-	useEffect(() => {
-		setTermo(searchParams.get('busca') ?? '');
-	}, [searchParams]);
+	// Acompanha ?busca= quando a URL muda (voltar/avançar) — ajuste durante o render, sem useEffect+setState.
+	const buscaUrl = searchParams.get('busca') ?? '';
+	const [buscaBase, setBuscaBase] = useState(buscaUrl);
+	if (buscaUrl !== buscaBase) {
+		setBuscaBase(buscaUrl);
+		setTermo(buscaUrl);
+	}
 
 	function aplicarBusca(value: string) {
 		const params = new URLSearchParams(searchParams.toString());

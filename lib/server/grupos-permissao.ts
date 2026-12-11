@@ -21,7 +21,6 @@ export async function criarGrupoPermissao(dto: ICreateGrupoPermissao) {
 
 export async function listaCompletaGrupos() {
 	const grupos = await prisma.grupoPermissao.findMany({ orderBy: { nome: 'asc' } });
-	if (!grupos.length) throw new Error('Nenhum grupo de permissão encontrado.');
 	return grupos;
 }
 

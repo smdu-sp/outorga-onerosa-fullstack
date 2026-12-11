@@ -5,7 +5,7 @@ import { ORIGEM_PROCESSO } from '@/app/(rotas-auth)/_components/processo-detalhe
 import { atualizarDadosIniciais } from '@/services/processos/server-functions/atualizar';
 import { IProcessoDetalhe, ISql } from '@/types/processo-detalhe';
 import { montarSqlDaLocalizacao } from '@/lib/geosampa-sql.util';
-import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import { useCallback, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 const LABELS_DADOS_INICIAIS: Record<string, string> = {
@@ -60,9 +60,12 @@ export function DadosIniciaisEditavel({
 	const processoId = detalhe.id;
 	const [valores, setValores] = useState<Record<string, unknown>>(() => dadosIniciaisDe(detalhe));
 
-	useEffect(() => {
+	// Ressincroniza quando a prop muda — ajuste durante o render (padrão do React), sem useEffect+setState.
+	const [detalheBase, setDetalheBase] = useState(detalhe);
+	if (detalhe !== detalheBase) {
+		setDetalheBase(detalhe);
 		setValores(dadosIniciaisDe(detalhe));
-	}, [detalhe]);
+	}
 
 	const [pending, startTransition] = useTransition();
 	const salvandoRef = useRef(false);

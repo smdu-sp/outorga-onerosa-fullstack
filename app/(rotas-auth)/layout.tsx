@@ -1,19 +1,22 @@
 import Main from "@/components/main";
-import { auth } from "@/lib/auth/auth";
-import { sessaoValida, usuarioPermitido } from "@/lib/auth/session";
+import { permissoesDoUsuario, requireAuth, usuarioPermitido } from "@/lib/auth/session";
 import { contarProcessosNovos } from "@/lib/server/processos";
-import { redirect } from "next/navigation";
 
 export default async function RotasAuth({children}:{children: React.ReactNode}) {
-    const session = await auth();
-    if (!sessaoValida(session)) redirect('/login');
+    // requireAuth confere `status` e `dev` no banco: desativar alguém ou tirar a flag
+    // de dev vale na hora, sem esperar o JWT expirar.
+    const session = await requireAuth();
 
     const userId = session.usuario.sub;
-    const podeVerContadorNovos = await usuarioPermitido(userId, 'parcelas_editar');
+    const usuarioDev = session.usuario.dev === true;
+    const [podeVerContadorNovos, permissoes] = await Promise.all([
+        usuarioPermitido(userId, 'parcelas_editar'),
+        usuarioDev ? Promise.resolve([]) : permissoesDoUsuario(userId),
+    ]);
     const processosNovos = podeVerContadorNovos ? await contarProcessosNovos() : 0;
 
     return (
-        <Main processosNovos={processosNovos} usuarioDev={session.usuario.dev === true}>
+        <Main processosNovos={processosNovos} usuarioDev={usuarioDev} permissoes={permissoes}>
             {children}
         </Main>
     );

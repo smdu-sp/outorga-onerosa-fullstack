@@ -8,20 +8,47 @@ export function sessaoValida(session: Session | null | undefined): session is Se
 	return Boolean(session?.usuario?.sub);
 }
 
+/**
+ * O JWT continua válido depois que um admin desativa o usuário — por isso toda
+ * rota autenticada confere `status` no banco, e não só o cookie.
+ */
+export async function usuarioAtivo(userId: string): Promise<boolean> {
+	return (await situacaoNoBanco(userId))?.status === true;
+}
+
+async function situacaoNoBanco(userId: string) {
+	if (!userId) return null;
+	return prisma.usuario.findUnique({ where: { id: userId }, select: { status: true, dev: true } });
+}
+
+/** Sessão válida E usuário ainda ativo no banco. */
+export async function sessaoAtiva(session: Session | null | undefined): Promise<boolean> {
+	return sessaoValida(session) && (await usuarioAtivo(session.usuario.sub));
+}
+
+/**
+ * Sessão de um usuário ativo, com `usuario.dev` lido do BANCO (não do JWT): tirar a
+ * flag de dev ou desativar alguém vale na próxima requisição, sem esperar o token expirar.
+ */
 export async function requireAuth() {
 	const session = await auth();
 	if (!sessaoValida(session)) redirect('/login');
+	const situacao = await situacaoNoBanco(session.usuario.sub);
+	if (!situacao?.status) redirect('/login');
+	session.usuario.dev = situacao.dev;
 	return session;
 }
 
+/** Usuário ativo com a permissão (direta ou via grupo) — ou dev, que tem acesso total. */
 export async function usuarioPermitido(
 	userId: string,
 	permissao: string,
 ): Promise<boolean> {
 	if (!userId || !permissao) return false;
-	const usuario = await prisma.usuario.findUnique({
+	const usuario = await prisma.usuario.findFirst({
 		where: {
 			id: userId,
+			status: true,
 			OR: [
 				{ permissoes: { some: { permissao } } },
 				{ grupos: { some: { permissoes: { some: { permissao } } } } },
@@ -31,6 +58,32 @@ export async function usuarioPermitido(
 		select: { id: true },
 	});
 	return !!usuario;
+}
+
+/**
+ * Todas as chaves de permissão do usuário (diretas + via grupos). Usado pelo menu
+ * para esconder o que o usuário não pode abrir. Dev não precisa: vê tudo.
+ */
+export async function permissoesDoUsuario(userId: string): Promise<string[]> {
+	if (!userId) return [];
+	const usuario = await prisma.usuario.findFirst({
+		where: { id: userId, status: true },
+		select: {
+			permissoes: { select: { permissao: true } },
+			grupos: { select: { permissoes: { select: { permissao: true } } } },
+		},
+	});
+	if (!usuario) return [];
+	const chaves = new Set(usuario.permissoes.map((p) => p.permissao));
+	for (const g of usuario.grupos) for (const p of g.permissoes) chaves.add(p.permissao);
+	return [...chaves].sort();
+}
+
+/** Para páginas (Server Components): sem permissão, volta para a página inicial. */
+export async function requirePermissaoPagina(permissao: string) {
+	const session = await requireAuth();
+	if (!(await usuarioPermitido(session.usuario.sub, permissao))) redirect('/');
+	return session;
 }
 
 export async function requirePermissao(permissao: string) {

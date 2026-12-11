@@ -23,6 +23,7 @@ import Logo from './logo';
 import { signIn } from 'next-auth/react';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
+import { CODIGO_USUARIO_PENDENTE } from '@/lib/auth/erros';
 
 const DOMINIO_EMAIL = 'prefeitura.sp.gov.br';
 
@@ -58,6 +59,12 @@ export function LoginForm() {
 			senha,
 			redirect: false,
 		});
+		if (result?.code === CODIGO_USUARIO_PENDENTE) {
+			toast.warning('Acesso aguardando autorização', {
+				description: 'Seu usuário foi registrado. Peça a um administrador do sistema para ativá-lo.',
+			});
+			return;
+		}
 		if (result?.error) {
 			toast.error('Login ou senha inválidos');
 			return;

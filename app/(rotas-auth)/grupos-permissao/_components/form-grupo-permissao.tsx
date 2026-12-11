@@ -20,6 +20,7 @@ import { IGrupoPermissao } from '@/types/grupo-permissao';
 import { IPermissao } from '@/types/permissao';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -33,9 +34,11 @@ const formSchema = z.object({
 interface FormGrupoPermissaoProps {
 	isUpdating: boolean;
 	grupoPermissao?: Partial<IGrupoPermissao>;
+	/** Chamado depois de salvar com sucesso (o modal fecha). */
+	onSuccess?: () => void;
 }
 
-export default function FormGrupoPermissao({ isUpdating, grupoPermissao }: FormGrupoPermissaoProps) {
+export default function FormGrupoPermissao({ isUpdating, grupoPermissao, onSuccess }: FormGrupoPermissaoProps) {
 	const [isPending, startTransition] = useTransition();
 	const [permissoesLista, setPermissoesLista] = useState<IPermissao[]>([]);
 
@@ -58,6 +61,8 @@ export default function FormGrupoPermissao({ isUpdating, grupoPermissao }: FormG
 		})
 	}, [])
 
+	const router = useRouter();
+
 	async function onSubmit(values: z.infer<typeof formSchema>) {
 		startTransition(async () => {
 			if (isUpdating && grupoPermissao?.id && values?.nome) {
@@ -68,12 +73,20 @@ export default function FormGrupoPermissao({ isUpdating, grupoPermissao }: FormG
 					permissoes
 				});
 				if (resp.error) toast.error('Algo deu errado', { description: resp.error });
-				else toast.success('Grupo de permissão atualizado com sucesso');
+				else {
+					toast.success('Grupo de permissão atualizado com sucesso');
+					router.refresh();
+					onSuccess?.();
+				}
 			} else {
 				const { nome, permissoes } = values;
 				const resp = await gruposPermissao.criar({ nome, permissoes });
 				if (resp.error) toast.error('Algo deu errado', { description: resp.error });
-				if (resp.ok) toast.success('Grupo de permissão criado com sucesso');
+				if (resp.ok) {
+					toast.success('Grupo de permissão criado com sucesso');
+					router.refresh();
+					onSuccess?.();
+				}
 			}
 		});
 	}

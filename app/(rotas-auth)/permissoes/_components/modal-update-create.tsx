@@ -1,4 +1,5 @@
 /** @format */
+'use client';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -10,7 +11,7 @@ import {
 	DialogTrigger,
 } from '@/components/ui/dialog';
 import { Plus, SquarePen } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import FormPermissao from './form-permissao';
 import { IPermissao } from '@/types/permissao';
 
@@ -18,18 +19,25 @@ export default function ModalUpdateAndCreate({
 	isUpdating,
 	permissao,
 	trigger,
+	rotuloAcessivel,
 }: {
 	isUpdating: boolean;
 	permissao?: Partial<IPermissao>;
 	trigger?: ReactNode;
+	/** Nome do botão de ícone para leitores de tela (ex.: "Editar Administrador"). */
+	rotuloAcessivel?: string;
 }) {
+	// Controlado: o formulário fecha o modal depois de salvar com sucesso.
+	const [aberto, setAberto] = useState(false);
 	return (
-		<Dialog>
+		<Dialog modal={false} open={aberto} onOpenChange={setAberto}>
 			<DialogTrigger asChild>
 				{trigger ?? (
 					<Button
 						size={'icon'}
 						variant={'outline'}
+						aria-label={rotuloAcessivel ?? (isUpdating ? 'Editar' : 'Criar')}
+						title={isUpdating ? 'Editar' : 'Criar'}
 						className={`${
 							isUpdating
 								? 'bg-background hover:bg-primary '
@@ -59,6 +67,7 @@ export default function ModalUpdateAndCreate({
 				<FormPermissao
 					permissao={permissao}
 					isUpdating={isUpdating}
+					onSuccess={() => setAberto(false)}
 				/>
 			</DialogContent>
 		</Dialog>

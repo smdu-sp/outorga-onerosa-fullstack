@@ -28,7 +28,7 @@ import { cn } from '@/lib/utils';
 import { salvarSecao } from '@/services/monitoramento/server-functions/salvar-secao';
 import { IProcessoDetalhe } from '@/types/processo-detalhe';
 import { Loader2, Plus, Trash2 } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import { useCallback, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 const CAMPOS_IGNORADOS = new Set([
@@ -94,16 +94,16 @@ export function CampoEditavel({
 	enumOpcoes?: Record<string, string>;
 }) {
 	const [local, setLocal] = useState(() => valorParaInput(chave, valor));
-	const original = useRef(valorParaInput(chave, valor));
-
-	useEffect(() => {
+	// Valor salvo (base de comparação do commit). Ressincroniza quando a prop muda — ajuste durante o render (padrão do React), sem useEffect+setState.
+	const [origem, setOrigem] = useState(() => ({ chave, valor, texto: valorParaInput(chave, valor) }));
+	if (origem.chave !== chave || origem.valor !== valor) {
 		const texto = valorParaInput(chave, valor);
+		setOrigem({ chave, valor, texto });
 		setLocal(texto);
-		original.current = texto;
-	}, [chave, valor]);
+	}
 
 	const commit = () => {
-		if (valoresIguais(local, original.current)) return;
+		if (valoresIguais(local, origem.texto)) return;
 		onSalvar(chave, local);
 	};
 
@@ -121,7 +121,7 @@ export function CampoEditavel({
 					value={local || undefined}
 					onValueChange={(v) => {
 						setLocal(v);
-						if (!valoresIguais(v, original.current)) onSalvar(chave, v);
+						if (!valoresIguais(v, origem.texto)) onSalvar(chave, v);
 					}}
 					disabled={salvando}>
 					<SelectTrigger className={cn(inputClass, 'w-full')}>
@@ -230,9 +230,12 @@ function CamposGridEditavel({
 }) {
 	const [valores, setValores] = useState<Record<string, unknown>>(() => ({ ...(dados ?? {}) }));
 
-	useEffect(() => {
+	// Ressincroniza quando a prop muda — ajuste durante o render (padrão do React), sem useEffect+setState.
+	const [dadosBase, setDadosBase] = useState(dados);
+	if (dados !== dadosBase) {
+		setDadosBase(dados);
 		setValores({ ...(dados ?? {}) });
-	}, [dados]);
+	}
 
 	const { salvar, pending } = useSalvarSecao(processoId, secaoId, onAtualizado);
 
@@ -277,9 +280,12 @@ function TabelaEnderecosEditavel({
 		enderecos.length > 0 ? enderecos.map((e) => ({ ...e })) : [{ ordem: 1 }],
 	);
 
-	useEffect(() => {
+	// Ressincroniza quando a prop muda — ajuste durante o render (padrão do React), sem useEffect+setState.
+	const [enderecosBase, setEnderecosBase] = useState(enderecos);
+	if (enderecos !== enderecosBase) {
+		setEnderecosBase(enderecos);
 		setLinhas(enderecos.length > 0 ? enderecos.map((e) => ({ ...e })) : [{ ordem: 1 }]);
-	}, [enderecos]);
+	}
 
 	const { salvar, pending } = useSalvarSecao(processoId, secaoId, onAtualizado);
 
@@ -369,13 +375,12 @@ function TabelaLicencasEditavel({
 		return tiposPadrao.map((tipo) => ({ tipo }));
 	});
 
-	useEffect(() => {
-		if (licencas.length > 0) {
-			setLinhas(licencas.map((l) => ({ ...l })));
-		} else {
-			setLinhas(tiposPadrao.map((tipo) => ({ tipo })));
-		}
-	}, [licencas]);
+	// Ressincroniza quando a prop muda — ajuste durante o render (padrão do React), sem useEffect+setState.
+	const [licencasBase, setLicencasBase] = useState(licencas);
+	if (licencas !== licencasBase) {
+		setLicencasBase(licencas);
+		setLinhas(licencas.length > 0 ? licencas.map((l) => ({ ...l })) : tiposPadrao.map((tipo) => ({ tipo })));
+	}
 
 	const { salvar, pending } = useSalvarSecao(processoId, secaoId, onAtualizado);
 

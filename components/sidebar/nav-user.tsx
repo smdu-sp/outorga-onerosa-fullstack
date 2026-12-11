@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { signOut, useSession } from 'next-auth/react';
+import Link from 'next/link';
 
 export function NavUser() {
 	const { setTheme, theme } = useTheme();
@@ -55,7 +56,7 @@ export function NavUser() {
 						</SidebarMenuButton>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent
-						className="min-w-56 w-[--radix-dropdown-menu-trigger-width] rounded-lg"
+						className="min-w-56 w-(--radix-dropdown-menu-trigger-width) rounded-lg"
 						side="top"
 						align="center"
 						sideOffset={8}>
@@ -76,9 +77,11 @@ export function NavUser() {
 						</DropdownMenuLabel>
 						<DropdownMenuSeparator />
 						<DropdownMenuGroup>
-							<DropdownMenuItem>
-								<BadgeCheck />
-								Minha conta
+							<DropdownMenuItem asChild>
+								<Link href="/perfil">
+									<BadgeCheck />
+									Minha conta
+								</Link>
 							</DropdownMenuItem>
 							<DropdownMenuItem
 								onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>

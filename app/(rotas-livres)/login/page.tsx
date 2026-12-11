@@ -8,9 +8,10 @@ import Background from './_components/background';
 
 export default function Login() {
 	return (
-		<>
+		// relative: o <Image fill> do fundo precisa de um ancestral posicionado.
+		<div className='relative'>
 			<Background />
-			<div className='flex min-h-svh flex-col items-center justify-center p-6 md:p-10 z-50 dark:bg-background bg-muted'>
+			<div className='relative z-10 flex min-h-svh flex-col items-center justify-center p-6 md:p-10 md:bg-muted md:dark:bg-background'>
 				<div className='w-full max-w-sm md:max-w-3xl'>
 					<div className='flex flex-col gap-6'>
 						<Card className='overflow-hidden py-0'>
@@ -23,6 +24,6 @@ export default function Login() {
 					</div>
 				</div>
 			</div>
-		</>
+		</div>
 	);
 }

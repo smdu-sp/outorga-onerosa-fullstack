@@ -4,6 +4,7 @@ import Credentials from 'next-auth/providers/credentials';
 import type { NextAuthConfig } from 'next-auth';
 import { prisma } from '@/lib/prisma';
 import { autenticarLDAP, buscarUsuarioLDAP } from '@/lib/auth/ldap';
+import { UsuarioPendente } from '@/lib/auth/erros';
 
 export default {
 	secret: process.env.AUTH_SECRET,
@@ -33,8 +34,6 @@ export default {
 					where: { OR: [{ login: entrada }, { email: entrada }] },
 				});
 
-				if (usuario && !usuario.status) return null;
-
 				// O LDAP sempre autentica pelo login de rede real, nunca pelo e-mail
 				// digitado — se o usuário já existe localmente, usamos o login dele;
 				// senão (primeiro acesso), só sobra o que foi digitado mesmo.
@@ -58,7 +57,8 @@ export default {
 								status: false,
 							},
 						});
-						if (novo) return null;
+						// Primeiro acesso: fica pendente até um admin ativar em /usuarios.
+						if (novo) throw new UsuarioPendente();
 					} else if (ldapUser) {
 						await prisma.usuario.update({
 							where: { id: usuario.id },
@@ -73,7 +73,9 @@ export default {
 				}
 
 				usuario = usuario ?? (await prisma.usuario.findUnique({ where: { login } }));
-				if (!usuario || !usuario.status) return null;
+				if (!usuario) return null;
+				// Só depois de a senha conferir: não revela a situação da conta a quem não a conhece.
+				if (!usuario.status) throw new UsuarioPendente();
 
 				return {
 					sub: usuario.id,

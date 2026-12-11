@@ -20,9 +20,12 @@ export default function DetalheLayout({
 	const [activeId, setActiveId] = useState('processo');
 	const [busca, setBusca] = useState('');
 
-	useEffect(() => {
+	// Ressincroniza quando a prop muda — ajuste durante o render (padrão do React), sem useEffect+setState.
+	const [processoBase, setProcessoBase] = useState(processo);
+	if (processo !== processoBase) {
+		setProcessoBase(processo);
 		setDetalhe(processo);
-	}, [processo]);
+	}
 
 	useEffect(() => {
 		const handler = (e: KeyboardEvent) => {
@@ -35,13 +38,11 @@ export default function DetalheLayout({
 		return () => window.removeEventListener('keydown', handler);
 	}, []);
 
-	useEffect(() => {
-		const grupos = filtrarNavPorBusca(busca);
-		const ids = grupos.flatMap((g) => g.itens.map((i) => i.id));
-		if (ids.length > 0 && !ids.includes(activeId)) {
-			setActiveId(ids[0]);
-		}
-	}, [busca, activeId]);
+	// Se a busca escondeu a seção ativa, ativa a primeira visível (ajuste durante o render; converge em 1 passo).
+	const idsVisiveis = filtrarNavPorBusca(busca).flatMap((g) => g.itens.map((i) => i.id));
+	if (idsVisiveis.length > 0 && !idsVisiveis.includes(activeId)) {
+		setActiveId(idsVisiveis[0]);
+	}
 
 	return (
 		<PageShell className="pb-10">

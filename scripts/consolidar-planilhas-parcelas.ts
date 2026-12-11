@@ -272,7 +272,7 @@ function normalizarProcesso(
   formato?: 'SEI' | 'FISICO',
 ): { num: string; ok: boolean; reparado: boolean } {
   const original = corrigirNumProcesso(bruto.replace(/\s+/g, ' ').trim());
-  let t = original.replace(/\s+/g, '');
+  const t = original.replace(/\s+/g, '');
   const dig = somenteDigitos(t);
   const pareceFisico = formato === 'FISICO' || /^\d{4}[-.]\d[-.]?\d/.test(t);
   if (pareceFisico && dig.length === 12) {
@@ -1113,7 +1113,7 @@ async function carregarPortalArquivo(
     for (let j = 1; j <= N; j++) {
       const venc = addMeses(l.venc, j - ancora);
       const al = new Set<string>(alertasBase);
-      let quitada = j <= k;
+      const quitada = j <= k;
       let dataPg: Date | undefined;
       let origem = 'NAO_PAGA';
       let quebra = false;
